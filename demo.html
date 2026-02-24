@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Lead Scoring Assistant</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            width: 450px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .checkbox-group {
+            margin-bottom: 10px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 8px;
+            background-color: #667eea;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #5a67d8;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f4f6f9;
+            border-radius: 8px;
+        }
+
+        .score {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .action {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Lead Scoring Assistant</h2>
+
+    <div class="checkbox-group">
+        <input type="checkbox" id="demo_requested"> Demo Requested<br>
+        <input type="checkbox" id="registration"> Registration<br>
+        <input type="checkbox" id="enquiry_call_whatsapp"> Enquiry via Call/WhatsApp<br>
+        <input type="checkbox" id="recent_enquiry"> Recent Enquiry<br>
+        <input type="checkbox" id="plan_pricing_viewed"> Plan Pricing Viewed<br>
+        <input type="checkbox" id="price_comparison"> Price Comparison from Market<br>
+        <input type="checkbox" id="lead_events"> Lead through Events<br>
+        <input type="checkbox" id="lead_call"> Lead through Call<br>
+        <input type="checkbox" id="lead_referral"> Lead through Referral<br>
+    </div>
+
+    <button onclick="calculateScore()">Calculate Lead Score</button>
+
+    <div class="result" id="result" style="display:none;">
+        <div class="score" id="score"></div>
+        <div id="reasons"></div>
+        <div class="action" id="action"></div>
+    </div>
+</div>
+
+<script>
+    const weights = {
+        demo_requested: 25,
+        registration: 15,
+        enquiry_call_whatsapp: 10,
+        recent_enquiry: 15,
+        plan_pricing_viewed: 10,
+        price_comparison: 10,
+        lead_events: 5,
+        lead_call: 5,
+        lead_referral: 15
+    };
+
+    function calculateScore() {
+        let score = 0;
+        let reasons = [];
+
+        for (let key in weights) {
+            if (document.getElementById(key).checked) {
+                score += weights[key];
+                reasons.push(key.replace(/_/g, " ").toUpperCase() + 
+                            " (+" + weights[key] + ")");
+            }
+        }
+
+        if (score > 100) score = 100;
+
+        let actionText = "";
+        if (score >= 70) {
+            actionText = "High Priority: Assign to senior sales rep immediately.";
+        } else if (score >= 40) {
+            actionText = "Medium Priority: Follow up with call and send pricing.";
+        } else {
+            actionText = "Low Priority: Add to nurturing campaign.";
+        }
+
+        document.getElementById("result").style.display = "block";
+        document.getElementById("score").innerText = "Lead Score: " + score + " / 100";
+        document.getElementById("reasons").innerHTML = 
+            "<strong>Reasons:</strong><br>" + reasons.join("<br>");
+        document.getElementById("action").innerText = actionText;
+    }
+</script>
+
+</body>
+</html>
